@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assetrix in plain words — a participant's notes</title>
+<meta name="description" content="An Early Birds participant explains how Assetrix works: positions, the rising mint price, backing per token, neutral redemption, the price corridor and governance by burning.">
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; margin: 0; background: #faf8f4; color: #1d1a16; line-height: 1.65; }
+  main { max-width: 760px; margin: 0 auto; padding: 2.2rem 1.25rem 3.5rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .4rem; }
+  h2 { font-size: 1.3rem; margin: 2.1rem 0 .5rem; border-bottom: 2px solid #d8c9a3; padding-bottom: .25rem; }
+  .disclaimer { background: #f1e9d7; border: 1px solid #d8c9a3; border-radius: 8px; padding: .8rem 1rem; font-size: .95rem; }
+  .tag { font-weight: bold; }
+  .banner { display: block; margin: 1.4rem 0 .4rem; }
+  .banner img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .caption { font-size: .85rem; color: #6b6252; margin-top: .3rem; }
+  .example { background: #fff; border: 1px solid #e3dac6; border-radius: 8px; padding: .9rem 1.1rem; }
+  a { color: #8a5a12; }
+  footer { margin-top: 2.6rem; font-size: .9rem; color: #6b6252; border-top: 1px solid #e3dac6; padding-top: 1rem; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Assetrix in plain words</h1>
+  <p class="disclaimer">This is a participant's site, written for the Early Birds programme. It is not the official site of the project. The official site is <a href="https://assetrix.org/" rel="sponsored">assetrix.org</a>, and everything below is my own explanation of what its documents say. <span class="tag">#AssetrixEarlyBirds</span></p>
+
+  <a class="banner" href="https://assetrix.org/" rel="sponsored"><img src="early-birds-banner.svg" alt="A ratchet wheel that turns one way, drawn by the author of this page, with the words: Assetrix, a participant's notes"></a>
+  <p class="caption">Banner drawn by the author of this page. It links to the official site.</p>
+
+  <h2>What Assetrix is</h2>
+  <p>Assetrix is a protocol designed for Arbitrum One that issues a token called ASTRX against collateral held inside its own contract. The one idea everything else hangs on is simple to state and easy to misread: the price at which the contract creates new tokens — the mint price, or cost of entry — only ever rises. It never falls. That is a statement about the issuing desk, not about the market. What ASTRX trades for between people is set by buyers and sellers, and that market price can go down. Keeping those two prices apart is the key to understanding the whole design.</p>
+  <p>The contract is meant to be immutable once deployed, and deployment is planned by 1 March 2027 — a target the project states openly, not a commitment. Until then the protocol runs on the Arbitrum Sepolia test network, where anyone can try the holder account with test assets. At launch the accepted collateral is dollar stablecoins: USDT, USDC and DAI. Ether and wrapped bitcoin are pre-approved but dormant, and admitting any further currency takes a holder vote.</p>
+
+  <h2>A position is not a token</h2>
+  <p>Entering does not hand you ASTRX straight away. You deposit collateral and receive a position: a non-fungible token that holds your own deposit at the entry price of the moment you came in. A position has two exits. You can redeem it at face value at any time and take your deposit back in full; the documents describe the cost of holding a position as the opportunity cost of the capital, not a nominal loss. Or you can close it: the collateral moves into the shared reserve pool, and you receive circulating ASTRX tokens instead. Only closing creates the transferable token, and only closed collateral backs it.</p>
+  <p>This split matters. A position is a refundable ticket priced at yesterday's entry cost; a token is a market asset whose price moves. The protocol never forces you from one into the other.</p>
+
+  <h2>Why the mint price only rises</h2>
+  <p>The project compares its mint price to a ratchet: a wheel that clicks forward and cannot click back. In Phase 1 the price is a published curve driven purely by how many tokens have ever been issued, starting at $0.001 for the first token and reaching a ceiling of $200 at the hundred-millionth. In Phase 2 the price becomes a function of time instead, growing continuously at a rate chosen from a fixed ladder — from 5.6% a year at the slowest to 161.8% at the fastest. The rate can be steered by holder vote or left to an automatic algorithm, but the ladder has no negative rung. Holders may also vote to end Phase 1 early once its later stage is complete.</p>
+  <p>Notice what this does and does not claim. A rising mint price means entering later costs more than entering earlier. It says nothing about what the market will pay for a token tomorrow, and the documents are careful never to present the curve as an expected return.</p>
+
+  <h2>Backing per token and the corridor</h2>
+  <p>Divide the reserve pool by the number of tokens in circulation and you get the backing per token: the slice of the pool standing behind each token. The market price lives in a corridor between two contract-set levels. Below is the backing per token. Above is the current mint price. Arbitrage polices both edges. If the market price rose well above the mint price, a buyer could simply deposit collateral and mint instead. If it fell below backing by more than the redemption fee, a buyer could purchase tokens cheaply and redeem them for their share of the pool. Inside the corridor, the price is the market's business, and it can fall towards the floor.</p>
+
+  <h2>Redemption that does not dilute anyone</h2>
+  <p>The fear attached to every backed token is the run: everyone rushes for the exit and the last ones out find an empty room. Assetrix answers with arithmetic. Redemption pays exactly your proportional share of the reserve — under the default basket method, 1% of the tokens takes 1% of every balance in the pool — minus a redemption fee, 0.9% by default, which stays inside the pool rather than going to anyone's pocket.</p>
+  <div class="example">
+    <p><strong>A small example.</strong> Suppose the pool holds $1,000,000 and 2,000,000 ASTRX circulate, so backing is $0.50 per token. A holder redeems 20,000 tokens, exactly 1% of circulation. The gross share is $10,000; the 0.9% fee keeps $90 in the pool, so $9,910 is paid out. Afterwards the pool holds $990,090 and 1,980,000 tokens circulate: backing is about $0.50005 per token. The person who left took their slice, the fee stayed behind, and everyone who remained is a fraction better backed than before — not worse.</p>
+  </div>
+  <p>Two details protect this in practice. The basket method needs no price feed, so a broken oracle can neither distort the payout nor block it. And redemption cannot be switched off by a vote or a role: the exit stays open, which is precisely what removes the reason to panic. There is also a protection level — backing per token may not fall more than a set share below its historical maximum, 61.8% by default, and holders can vote to tighten that limit. Closings that would dilute backing are charged a dilution fee and limited in volume, so cheap early positions cannot be dumped into the pool all at once.</p>
+
+  <h2>Governance by burning</h2>
+  <p>The parameters that can change — redemption and transfer fees, the depth of backing protection, the Phase 2 growth rate, which currencies are accepted — are decided by holders, and a vote is cast by burning tokens. Voting therefore costs the voter something real, and the burned tokens leave circulation while the reserve stays, which nudges backing per token up. Closing a position whose entry price sits above the current backing also earns extra voting credits. What no vote can do is rewrite the contract itself or close the redemption door.</p>
+
+  <h2>What Assetrix does not promise</h2>
+  <ul>
+    <li>No yield. A position returns your deposit; it does not pay interest.</li>
+    <li>No price floor for the market price. Backing anchors redemption value, but the traded price moves inside the corridor and can fall.</li>
+    <li>No guaranteed launch date. Deployment by 1 March 2027 is a stated target.</li>
+    <li>No free entry later. The cost of entry is designed to be higher tomorrow than today, by curve or by clock.</li>
+  </ul>
+  <p>Whether that trade — a refundable position today, a rising entry price tomorrow, an always-open exit — is attractive is a judgement each reader has to make from the documents, not from a participant's page like this one.</p>
+
+  <h2>Early Birds: how participation works</h2>
+  <p>Early Birds is the programme this page belongs to. It runs monthly races in November, December and January, each with a 3,500 USDC prize fund across twenty places, and it builds a list of the hundred participants with the most points, who learn the exact deployment date and contract address ahead of everyone else. Points come from work: explaining the mechanics in a thread, post or video; running the full test route on Arbitrum Sepolia and reporting it; finding genuine errors in the documents or code; answering critics; short original posts; invitations; and making a participant site like this one. A monthly prize needs at least 10 points of your own accepted work that month, and work counts in the month it is submitted, even if review finishes later.</p>
+  <p>Participation runs through the programme's Telegram bot and the cabinet it opens: you pick a display name, read the task list, publish your work publicly with the #AssetrixEarlyBirds tag so the interest behind it is disclosed, and submit the link on the Tasks tab. An administrator reviews each piece against published criteria — accuracy, your own words, no promises of returns — and every award or decline goes into a public journal. Prizes are paid in USDC on Arbitrum One after the month's results. Nothing about taking part requires buying anything, and the test network route uses test assets only.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://assetrix.org/protocol/" rel="sponsored">What this is: the protocol</a></li>
+    <li><a href="https://assetrix.org/price-corridor/" rel="sponsored">The price corridor</a></li>
+    <li><a href="https://assetrix.org/articles/how-redemption-works/" rel="sponsored">How redemption works</a></li>
+    <li><a href="https://assetrix.org/early-birds/" rel="sponsored">Early Birds programme rules</a></li>
+    <li><a href="https://assetrix.org/documents" rel="sponsored">Documents, including the white paper</a></li>
+  </ul>
+
+  <footer>
+    <p>A participant's site for the Early Birds programme — not the official site. Official site: <a href="https://assetrix.org/" rel="sponsored">assetrix.org</a>. <span class="tag">#AssetrixEarlyBirds</span></p>
+  </footer>
+</main>
+</body>
+</html>
